@@ -33,8 +33,8 @@ export default function ProfileScreen() {
 
   if (!user) {
     return (
-      <View style={[styles.container, { backgroundColor: colors.background, paddingTop: insets.top + webTopInset }]}>
-        <View style={styles.guestContainer}>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <View style={[styles.guestContainer, { paddingTop: insets.top + webTopInset }]}>
           <Feather name="user" size={56} color={colors.border} />
           <Text style={[styles.guestTitle, { color: colors.foreground, fontFamily: "Inter_700Bold" }]}>
             Войдите, чтобы продолжить
@@ -311,7 +311,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   settingsBtnText: { flex: 1, fontSize: 16 },
-  guestContainer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16, paddingTop: 120 },
+  guestContainer: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
   guestTitle: { fontSize: 20 },
   loginBtn: { paddingHorizontal: 28, paddingVertical: 14 },
 });
