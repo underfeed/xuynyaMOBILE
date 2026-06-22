@@ -30,9 +30,3 @@ externalPort = 80
 [[ports]]
 localPort = 18115
 externalPort = 3000
-
-[userenv]
-
-[userenv.shared]
-EXPO_PUBLIC_SUPABASE_URL = "https://bwdigwgtmbjpirboszcw.supabase.co"
-EXPO_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ3ZGlnd2d0bWJqcGlyYm9zemN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE4MDM5OTAsImV4cCI6MjA5NzM3OTk5MH0.rWMsWF60YtfZ5ricwzaZMPDZWyrOJBLcTO2nFJ7DIKA"

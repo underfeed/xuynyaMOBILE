@@ -19,7 +19,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MessageBubble, type Message } from "@/components/MessageBubble";
 import { useAuth } from "@/contexts/AuthContext";
 import { useColors } from "@/hooks/useColors";
-import { uploadChatImage } from "@/lib/supabase";
 
 const API_BASE = "https://buzzlie-2.onrender.com";
 
@@ -163,31 +162,31 @@ export default function ChatScreen() {
     const asset = result.assets[0];
     setSending(true);
     try {
-      // Upload to Supabase Storage (permanent, not ephemeral)
-      const publicUrl = await uploadChatImage(asset.uri, topicId);
-
-      // Send the public URL to the backend so it gets saved in DB and broadcast via WS
+      const formData = new FormData();
+      if (Platform.OS === "web") {
+        const response = await fetch(asset.uri);
+        const blob = await response.blob();
+        formData.append("file", blob, "photo.jpg");
+      } else {
+        formData.append("file", { uri: asset.uri, type: "image/jpeg", name: "photo.jpg" } as any);
+      }
       const res = await fetch(`${API_BASE}/api/topics/${topicId}/upload`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ image_url: publicUrl }),
+        headers: { Authorization: `Bearer ${token}` },
+        body: formData,
       });
       if (!res.ok) {
-        // Fallback: send as text message with URL if endpoint doesn't accept JSON
-        const ws = wsRef.current;
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ image_url: publicUrl, text: "" }));
-        }
-      } else {
-        const msg: Message = await res.json();
-        setMessages((prev) => {
-          if (prev.some((m) => m.id === msg.id)) return prev;
-          return [msg, ...prev];
-        });
+        const d = await res.json();
+        throw new Error(d.detail || "Ошибка");
       }
+      const msg: Message = await res.json();
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === msg.id)) return prev;
+        return [msg, ...prev];
+      });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (e: any) {
-      Alert.alert("Ошибка загрузки", e.message);
+      Alert.alert("Ошибка", e.message);
     } finally {
       setSending(false);
     }
