@@ -1,5 +1,5 @@
 import { Feather } from "@expo/vector-icons";
-import React from "react";
+import React, { useState } from "react";
 import { Image, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useColors } from "@/hooks/useColors";
 import { Avatar } from "@/components/Avatar";
@@ -29,6 +29,7 @@ function formatTime(dateStr: string) {
 
 export function MessageBubble({ message, isOwn, isAdmin, onLongPress }: MessageBubbleProps) {
   const colors = useColors();
+  const [imgError, setImgError] = useState(false);
   const imageUri = message.image_url
     ? message.image_url.startsWith("http")
       ? message.image_url
@@ -57,12 +58,26 @@ export function MessageBubble({ message, isOwn, isAdmin, onLongPress }: MessageB
             {message.username}
           </Text>
         )}
-        {imageUri && (
+        {imageUri && !imgError && (
           <Image
             source={{ uri: imageUri }}
             style={[styles.image, { borderRadius: colors.radius }]}
             resizeMode="cover"
+            onError={() => setImgError(true)}
           />
+        )}
+        {imageUri && imgError && (
+          <View
+            style={[
+              styles.imagePlaceholder,
+              { borderRadius: colors.radius, backgroundColor: isOwn ? "rgba(255,255,255,0.15)" : colors.border },
+            ]}
+          >
+            <Feather name="image" size={24} color={isOwn ? "rgba(255,255,255,0.5)" : colors.mutedForeground} />
+            <Text style={{ fontSize: 11, color: isOwn ? "rgba(255,255,255,0.45)" : colors.mutedForeground, marginTop: 4 }}>
+              Фото недоступно
+            </Text>
+          </View>
         )}
         {message.text ? (
           <Text
@@ -109,6 +124,7 @@ const styles = StyleSheet.create({
   },
   username: { fontSize: 12, marginBottom: 3 },
   image: { width: 220, height: 180, marginBottom: 6 },
+  imagePlaceholder: { width: 220, height: 100, marginBottom: 6, alignItems: "center", justifyContent: "center" },
   text: { fontSize: 15, lineHeight: 21 },
   timeLine: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   timeLineOwn: { justifyContent: "flex-end" },
