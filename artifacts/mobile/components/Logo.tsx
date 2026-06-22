@@ -1,5 +1,6 @@
 import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { BuzzlieLogo } from "@/components/BuzzlieLogo";
 import { useColors } from "@/hooks/useColors";
 
 interface LogoProps {
@@ -8,18 +9,17 @@ interface LogoProps {
 
 export function Logo({ size = "md" }: LogoProps) {
   const colors = useColors();
-  const sizes = { sm: 20, md: 28, lg: 40 };
-  const imgSizes = { sm: 24, md: 34, lg: 48 };
-  const fs = sizes[size];
-  const imgSize = imgSizes[size];
+  const fontSizes = { sm: 20, md: 28, lg: 40 };
+  const logoSizes = { sm: 28, md: 40, lg: 56 };
   return (
     <View style={styles.row}>
-      <Image
-        source={require("../assets/images/logo.png")}
-        style={{ width: imgSize, height: imgSize, marginRight: 8 }}
-        resizeMode="contain"
-      />
-      <Text style={[styles.text, { fontSize: fs, color: colors.primary, fontFamily: "Inter_700Bold" }]}>
+      <BuzzlieLogo size={logoSizes[size]} />
+      <Text
+        style={[
+          styles.text,
+          { fontSize: fontSizes[size], color: colors.primary, fontFamily: "Inter_700Bold" },
+        ]}
+      >
         buzzlie
       </Text>
     </View>
@@ -27,6 +27,6 @@ export function Logo({ size = "md" }: LogoProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center" },
+  row: { flexDirection: "row", alignItems: "center", gap: 10 },
   text: { letterSpacing: -0.5 },
 });
