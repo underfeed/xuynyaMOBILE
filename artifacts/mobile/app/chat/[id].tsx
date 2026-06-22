@@ -166,24 +166,30 @@ export default function ChatScreen() {
       // 1. Загружаем в Supabase Storage, получаем публичный URL
       const publicUrl = await uploadChatImage(asset.uri);
 
-      // 2. Отправляем URL на бэкенд — он создаёт запись в БД и рассылает через WebSocket
-      const res = await fetch(`${API_BASE}/api/topics/${topicId}/upload`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ image_url: publicUrl }),
-      });
-      if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d.detail || "Ошибка");
+      // 2. Отправляем публичный URL через WebSocket как обычное сообщение
+      const ws = wsRef.current;
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ text: "", image_url: publicUrl }));
+      } else {
+        // Fallback: REST если WS недоступен (например на web)
+        const res = await fetch(`${API_BASE}/api/topics/${topicId}/messages`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ text: "", image_url: publicUrl }),
+        });
+        if (!res.ok) {
+          const d = await res.json();
+          throw new Error(d.detail || "Ошибка");
+        }
+        const msg: Message = await res.json();
+        setMessages((prev) => {
+          if (prev.some((m) => m.id === msg.id)) return prev;
+          return [msg, ...prev];
+        });
       }
-      const msg: Message = await res.json();
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === msg.id)) return prev;
-        return [msg, ...prev];
-      });
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     } catch (e: any) {
       Alert.alert("Ошибка", e.message);
