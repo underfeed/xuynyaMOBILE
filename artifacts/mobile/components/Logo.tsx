@@ -1,6 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { BuzzlieLogo } from "@/components/BuzzlieLogo";
+import { Image, StyleSheet, Text, View } from "react-native";
 import { useColors } from "@/hooks/useColors";
 
 interface LogoProps {
@@ -10,10 +9,15 @@ interface LogoProps {
 export function Logo({ size = "md" }: LogoProps) {
   const colors = useColors();
   const fontSizes = { sm: 20, md: 28, lg: 40 };
-  const logoSizes = { sm: 28, md: 40, lg: 56 };
+  const logoSizes = { sm: 28, md: 44, lg: 60 };
+  const s = logoSizes[size];
   return (
     <View style={styles.row}>
-      <BuzzlieLogo size={logoSizes[size]} />
+      <Image
+        source={require("../assets/images/logo_nobg.png")}
+        style={{ width: s, height: s }}
+        resizeMode="contain"
+      />
       <Text
         style={[
           styles.text,
@@ -27,6 +31,6 @@ export function Logo({ size = "md" }: LogoProps) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
   text: { letterSpacing: -0.5 },
 });
