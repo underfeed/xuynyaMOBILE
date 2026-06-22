@@ -18,6 +18,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MessageBubble, type Message } from "@/components/MessageBubble";
 import { useAuth } from "@/contexts/AuthContext";
+import { uploadChatImage } from "@/lib/supabase";
 import { useColors } from "@/hooks/useColors";
 
 const API_BASE = "https://buzzlie-2.onrender.com";
@@ -162,18 +163,17 @@ export default function ChatScreen() {
     const asset = result.assets[0];
     setSending(true);
     try {
-      const formData = new FormData();
-      if (Platform.OS === "web") {
-        const response = await fetch(asset.uri);
-        const blob = await response.blob();
-        formData.append("file", blob, "photo.jpg");
-      } else {
-        formData.append("file", { uri: asset.uri, type: "image/jpeg", name: "photo.jpg" } as any);
-      }
+      // 1. Загружаем в Supabase Storage, получаем публичный URL
+      const publicUrl = await uploadChatImage(asset.uri);
+
+      // 2. Отправляем URL на бэкенд — он создаёт запись в БД и рассылает через WebSocket
       const res = await fetch(`${API_BASE}/api/topics/${topicId}/upload`, {
         method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData,
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ image_url: publicUrl }),
       });
       if (!res.ok) {
         const d = await res.json();
